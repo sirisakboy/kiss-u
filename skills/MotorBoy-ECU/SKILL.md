@@ -2,17 +2,18 @@
 name: MotorBoy-ECU
 description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   language: en
   optimized: true
   stdlib-only: true
   perf-optimized: true
   source-integration: true
+  ai-models: true
   author: MotorBoy_TH
   email: sirisakkhacha@gmail.com
 ---
 
-# MotorBoy-ECU v2.0.0
+# MotorBoy-ECU v2.1.0
 
 Complete Honda motorcycle ECU reverse-engineering toolkit by MotorBoy_TH (sirisakkhacha@gmail.com). Merges the original MotorBoy ECU source scripts with the optimized stdlib-only analysis pipeline.
 
@@ -34,6 +35,11 @@ python3 $SCRIPTS/ecu_analyzer.py "$REPO" --checksum-offset 0x3fff8 --table -o an
 
 # 3. Map detection (parallel: -j 4, compact output)
 python3 $SCRIPTS/map_detector.py "$REPO" --table -j 4
+
+# 4. AI analysis (anomaly detection + performance scoring)
+python3 $SCRIPTS/ai/ecu_ai_analyzer.py "$REPO"
+# Automatic fuel/ignition tuning
+python3 $SCRIPTS/ai/autotune_engine.py "$REPO"
 
 # 4. ECU database lookup + table parsing (uses original ecu_xdf_database.py engine)
 python3 $SCRIPTS/ecu_database.py list
@@ -96,6 +102,21 @@ All 15 original MotorBoy ECU skill scripts are preserved in `scripts/source/` fo
 | File | Lines | Purpose |
 |------|-------|---------|
 | `__init__.py` | 35 | ECU Skills Package — exports all 12 skill classes, `__version__ = '5.0.0'` |
+
+### AI Model Scripts (`scripts/ai/`)
+
+Two AI-driven modules are integrated from `/run/media/boy/BACKUP-FILE/ECU-M/ai-models/`:
+
+| AI Script | Lines | Purpose | Key Classes / Functions |
+|----------|-------|---------|------------------------|
+| `ecu_ai_analyzer.py` | 640 | AI anomaly detection, performance analysis, fuel optimization | `SensorReading`, `AnalysisResult`, `AFRTable`, `DataLogger`, `ECUAIAnalyzer` |
+| `autotune_engine.py` | 554 | Automatic tuning: AFR learning, fuel table optimization, ignition timing | `FuelCell`, `IgnitionCell`, `TuningSession`, `FuelTable`, `IgnitionTable`, `AutotuneController` |
+| `__init__.py` | — | Package init for `ai_models` (v1.0.1) | Exports 9 classes from both modules |
+
+**AI Model Features:**
+- Anomaly Detection: sensor readings evaluated against learned patterns (health/efficiency scoring)
+- Autotune Engine: bilinear interpolation for AFR targets, fuel/ignition table learning, knock detection
+- Data Logging: session-based JSON logging with configurable log directory
 
 ### File Input Support
 - **Directory** (recursive scan) — all scripts accept directories (except `ecu_database.py`)
@@ -230,6 +251,7 @@ Verify consistency across all methods                       ← verify_consisten
 | **Single-pass dual hashing** in `fingerprint.py` | ~2x faster per file | MD5 + SHA256 computed in one pass via chunked `hashlib` update |
 | **Early-exit range checks** in `map_detector.py` | ~3x faster per file | Uses C-level `min()`/`max()` for pre-filter before computing diffs |
 | **Source script integration** | Full provenance | All 15 original MotorBoy skill scripts preserved in `scripts/source/` |
+| **AI model integration** | Extended capability | `ecu_ai_analyzer.py` + `autotune_engine.py` from `ai-models/` added to `scripts/ai/` |
 
 ---
 
@@ -246,6 +268,10 @@ MotorBoy-ECU/
 │   ├── ecu_database.py                  — CLI for ECU lookup + table parsing
 │   ├── build_ecu_db.py                  — Full database assembly
 │   ├── verify_consistency.py            — Cross-method consistency gate
+│   ├── ai/                              — AI model scripts (from ai-models/)
+│   │   ├── ecu_ai_analyzer.py           — AI anomaly detection + analysis (640 lines)
+│   │   ├── autotune_engine.py           — Automatic fuel/ignition tuning (554 lines)
+│   │   └── __init__.py                  — Package init (v1.0.1)
 │   └── source/                          — Original MotorBoy skill scripts (15 files)
 │       ├── __init__.py                  — Package manifest (v5.0.0, all 12 skill exports)
 │       ├── ecu_xdf_database.py          — ECU database + XDF table engine (499 lines)
