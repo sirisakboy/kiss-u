@@ -7,26 +7,38 @@ metadata:
   optimized: true
   docs-reference: true
   pool-cli-version: "latest-stable"
+  icon: "🏊‍♂️"
+  tags:
+    - poolside
+    - cli
+    - reference
+    - tui
+    - mcp
+    - acp
+    - troubleshooting
+  github: "https://github.com/sirisakboy/sell/tree/main/skills/pool-product-reference/"
+  import-mode: read-only
+  sync: auto-from-source
 ---
-
+    - poolside
+    - cli
+    - reference
+    - tui
+    - mcp
+    - acp
+    - troubleshooting
+---
 # Pool CLI — Product Reference (Enhanced v0.3.0)
-
 Use this skill **only** for questions about the running `pool` CLI's own capabilities. Not for general coding help.
-
 ---
-
 ## 🚀 Quick Answer Framework
-
 1. **Start** with the docs page that most directly covers the question
 2. **Include** absolute URLs (no `.md` suffix) when linking to docs
 3. **Never** rely on memory or invent commands/flags
 4. **Fetch** each page once per conversation unless the topic changes
 5. **If docs are stale**: try the CLI directly (`pool <command> --help`) for current flags
-
 ---
-
 ## 📚 Docs Page Directory (12 Pages)
-
 | Topic | Reader URL | Markdown Source |
 |-------|-----------|----------------|
 | Overview of pool, interface choices | `https://docs.poolside.ai/cli/pool` | `cli/pool.md` |
@@ -41,17 +53,12 @@ Use this skill **only** for questions about the running `pool` CLI's own capabil
 | `settings.yaml` keys, `agent_servers`, config locations | `https://docs.poolside.ai/settings-file-reference` | `settings-file-reference.md` |
 | Login methods, access providers | `https://docs.poolside.ai/get-started/log-in` | `get-started/log-in.md` |
 | Full command/flag/exit-code reference | `https://docs.poolside.ai/cli/cli-reference` | `cli/cli-reference.md` |
-
 ---
-
 ## 🔧 How to Answer
-
 ### Step 1: Pick the right page
 Use the table above — the first URL column is reader-facing (share with user), the second is the `.md` source to fetch.
-
 ### Step 2: Fetch the content
 Use the **first available** option:
-
 1. **Preferred**: `web_fetch` tool (if available in session)
 2. **Fallback** (shell):
    ```bash
@@ -59,15 +66,12 @@ Use the **first available** option:
    # Or if curl is missing:
    wget -qO- https://docs.poolside.ai/<path>.md
    ```
-
 Both are **read-only** network calls and safe to run. Fetch each page **once** per conversation unless the user moves to an unrelated topic.
-
 ### Step 3: Answer from the source
 - Extract the relevant section from the fetched docs
 - Present the answer **from the canonical docs**
 - Convert internal links to absolute URLs
 - Do not invent or paraphrase commands/flags
-
 ### Step 4: CLI Fallback (if docs are unavailable)
 When docs are unreachable, use `pool` CLI introspection:
 ```bash
@@ -75,11 +79,8 @@ pool --help              # List top-level commands
 pool <command> --help    # Detailed help for specific command
 pool --version           # Check installed version
 ```
-
 ---
-
 ## ⚡ Common Question Patterns & CLI Commands
-
 | User Asks | Docs Page | CLI Fallback |
 |-----------|-----------|-------------|
 | "How do I install pool?" | `cli/install.md` | `pool --version` |
@@ -93,11 +94,8 @@ pool --version           # Check installed version
 | "How do I fix a connection/login problem?" | `cli/troubleshooting.md` | `pool doctor` |
 | "How do I manage skills?" | `configure.md` | `pool skills` |
 | "How do I use sandboxes?" | `configure.md` | `pool sandbox` |
-
 ---
-
 ## ⚙️ Quick Command Reference
-
 | Command | Purpose |
 |---------|---------|
 | `pool` | Launch interactive TUI mode |
@@ -110,11 +108,8 @@ pool --version           # Check installed version
 | `pool logs` | Show recent logs |
 | `pool login` | Authenticate with Poolside |
 | `pool version` | Show version info |
-
 ---
-
 ## 🎯 Quick Match Keywords
-
 | Keyword | Triggers This Skill |
 |---------|-------------------|
 | "install" / "installation" / "pip install" | ✅ Yes |
@@ -128,11 +123,8 @@ pool --version           # Check installed version
 | "login" / "auth" / "authentication" | ✅ Yes |
 | "troubleshoot" / "fix" / "error" / "not working" | ✅ Yes |
 | "update" / "upgrade" / "version" | ✅ Yes |
-
 ---
-
 ## 🛠️ Optimizations Applied (v0.3.0)
-
 | Enhancement | Impact |
 |------------|--------|
 | **Quick Answer Framework** (4 steps) | Consistent, fast response flow |
