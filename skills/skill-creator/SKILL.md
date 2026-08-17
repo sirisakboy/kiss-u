@@ -76,7 +76,7 @@ skill-name/
 
 #### Scripts (`scripts/`)
 - **Use when**: The same code is being rewritten repeatedly or deterministic reliability is needed
-- **Example**: `scripts/rotate_pdf.py` for PDF rotation tasks
+- **Example**: e.g., `scripts/rotate_pdf.py` for PDF rotation tasks
 - **Note**: Scripts may still need to be read for patching or environment-specific adjustments
 
 #### References (`references/`)

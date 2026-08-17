@@ -1,0 +1,86 @@
+name: Skill CI/CD — Bug Detection & Auto-Fix
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-skills:
+    name: Validate Skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache skill files
+        uses: actions/cache@v4
+        with:
+          path: |
+            skills/*/SKILL.md
+            skills/*/LICENSE.txt
+            skills/*/references/
+            skills/*/scripts/
+          key: skills-${{ hashFiles('skills/**/SKILL.md') }}
+
+      - name: Install YAML validator
+        run: pip install pyyaml
+
+      - name: Run skill validation suite
+        run: |
+          python3 scripts/validate_skills.py
+
+  auto-fix:
+    name: Auto-Fix Bugs
+    needs: validate-skills
+    runs-on: ubuntu-latest
+    if: failure()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install YAML + requests
+        run: pip install pyyaml
+
+      - name: Run auto-fix script
+        run: |
+          python3 scripts/auto_fix_skills.py
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if [[ `git status --porcelain` ]]; then
+            git config --local user.email "sirisakkhacha@gmail.com"
+            git config --local user.name "MotorBoy_TH Bot"
+            git add -A
+            git commit -m "fix: CI auto-fix skill bugs [skip ci]" || echo "No changes to commit"
+            git push origin HEAD:${GITHUB_REF}
+            echo "changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "changes=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create fix review issue
+        if: steps.changes.outputs.changes == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Auto-fix: skill bugs corrected on ${new Date().toISOString().split('T')[0]}`,
+              body: 'CI detected and auto-fixed skill validation issues. Please review the changes.'
+            })
