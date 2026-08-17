@@ -2,7 +2,7 @@
 name: MotorBoy-ECU
 description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   language: en
   optimized: true
   stdlib-only: true
@@ -13,7 +13,7 @@ metadata:
   email: sirisakkhacha@gmail.com
 ---
 
-# MotorBoy-ECU v2.1.0
+# MotorBoy-ECU v2.2.0
 
 Complete Honda motorcycle ECU reverse-engineering toolkit by MotorBoy_TH (sirisakkhacha@gmail.com). Merges the original MotorBoy ECU source scripts with the optimized stdlib-only analysis pipeline.
 
@@ -40,6 +40,9 @@ python3 $SCRIPTS/map_detector.py "$REPO" --table -j 4
 python3 $SCRIPTS/ai/ecu_ai_analyzer.py "$REPO"
 # Automatic fuel/ignition tuning
 python3 $SCRIPTS/ai/autotune_engine.py "$REPO"
+
+# 5. ECU communication via K-Line/FTDI (requires hardware)
+python3 $SCRIPTS/eculib/__main__.py --list-devices
 
 # 4. ECU database lookup + table parsing (uses original ecu_xdf_database.py engine)
 python3 $SCRIPTS/ecu_database.py list
@@ -117,6 +120,29 @@ Two AI-driven modules are integrated from `/run/media/boy/BACKUP-FILE/ECU-M/ai-m
 - Anomaly Detection: sensor readings evaluated against learned patterns (health/efficiency scoring)
 - Autotune Engine: bilinear interpolation for AFR targets, fuel/ignition table learning, knock detection
 - Data Logging: session-based JSON logging with configurable log directory
+
+### ECU Communication Library (`scripts/eculib/`)
+
+ECU K-Line/FTDI communication library integrated from Telegram (`/home/boy/ดาวน์โหลด/Telegram Desktop/eculib/eculib/`):
+
+| eculib Script | Lines | Purpose | Key Classes / Functions |
+|--------------|-------|---------|------------------------|
+| `base.py` | 47 | K-Line adapter via FTDI/pylibftdi | `KlineAdapter`, `ECU` |
+| `honda.py` | 270 | Honda ECU protocol implementation | `HondaECU`, `ECUSTATE`, `DTC` table, `FuelTable`, `IgnitionTable`, `checksum8bitHonda()`, `format_message()` |
+| `__init__.py` | 3 | Package init — exports `KlineAdapter` + all Honda classes | — |
+| `__main__.py` | 53 | CLI entry point for FTDI device testing | `GetFtdiDevices()`, `Main()` |
+
+**ECU Communication Features:**
+- K-Line serial protocol via FTDI devices (10400 baud)
+- Honda ECU state machine: UNDEFINED, OFF, READ, READING, OK, RECOVER_OLD, RECOVER_NEW, ERROR
+- DTC (Diagnostic Trouble Code) reading with 33 fault codes
+- Fuel/ignition table read/write/erase/probe operations
+- Checksum validation (8-bit Honda protocol)
+
+**Bug Fixes Applied to eculib:**
+- `get_faults()`: Added `None` check on `send_command()` return — prevents `TypeError` on timeout
+- `send_command()`: Mutable default arg `data=[]` → `data=None` (Python antipattern)
+- `format_message()`: `assert` → `raise ValueError` (asserts stripped under `-O` flag)
 
 ### File Input Support
 - **Directory** (recursive scan) — all scripts accept directories (except `ecu_database.py`)
@@ -252,6 +278,8 @@ Verify consistency across all methods                       ← verify_consisten
 | **Early-exit range checks** in `map_detector.py` | ~3x faster per file | Uses C-level `min()`/`max()` for pre-filter before computing diffs |
 | **Source script integration** | Full provenance | All 15 original MotorBoy skill scripts preserved in `scripts/source/` |
 | **AI model integration** | Extended capability | `ecu_ai_analyzer.py` + `autotune_engine.py` from `ai-models/` added to `scripts/ai/` |
+| **ECU communication library** | Hardware I/O | `eculib` (base.py, honda.py) from Telegram added to `scripts/eculib/` with 3 bug fixes |
+| **Bug fixes in eculib** | Stability | None-check on send_command, mutable default arg, assert→ValueError |
 
 ---
 
@@ -272,6 +300,11 @@ MotorBoy-ECU/
 │   │   ├── ecu_ai_analyzer.py           — AI anomaly detection + analysis (640 lines)
 │   │   ├── autotune_engine.py           — Automatic fuel/ignition tuning (554 lines)
 │   │   └── __init__.py                  — Package init (v1.0.1)
+│   ├── eculib/                          — ECU K-Line communication library
+│   │   ├── base.py                      — K-Line FTDI adapter (47 lines)
+│   │   ├── honda.py                     — Honda ECU protocol (270 lines)
+│   │   ├── __init__.py                  — Package init (3 lines)
+│   │   └── __main__.py                  — CLI for FTDI testing (53 lines)
 │   └── source/                          — Original MotorBoy skill scripts (15 files)
 │       ├── __init__.py                  — Package manifest (v5.0.0, all 12 skill exports)
 │       ├── ecu_xdf_database.py          — ECU database + XDF table engine (499 lines)
