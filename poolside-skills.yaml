@@ -3,6 +3,15 @@
 # Import URLs: https://github.com/sirisakboy/sell/tree/main/.claude/skills/<skill>/
 
 skills:
+  codex:
+    source: github
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/codex/
+    version: "1.0.0"
+    language: en
+    description: "ECU XDF map parser + Pollinations AI API integration (text/image/audio/video/3D)"
+    import-mode: read-only
+    auto-sync: true
+
   MotorBoy-ECU:
     source: github
     url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
