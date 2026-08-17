@@ -1,0 +1,779 @@
+[
+  {
+    "round": 1,
+    "file": "scums.bin",
+    "methods": {
+      "A": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "1a46210a6a0100001a46210a6a010000",
+        "ecu_ids": [
+          "3718023K0071 v",
+          "REPEAT_8B@0: 1a46210a6a010000"
+        ],
+        "data_offset": 24,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "1a46210a6a0100001a46210a6a010000",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "",
+        "ecu_ids": [
+          "3718023K0071 v",
+          "REPEAT_8B@0: 1a46210a6a010000"
+        ],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          256,
+          256,
+          256
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "90b68b747fd1dc1dcc7d34810a7b6c9a",
+          "90b68b747fd1dc1dcc7d34810a7b6c9a",
+          "90b68b747fd1dc1dcc7d34810a7b6c9a"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "1a46210a6a0100001a46210a6a010000",
+          "1a46210a6a0100001a46210a6a010000",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [
+            "3718023K0071 v",
+            "REPEAT_8B@0: 1a46210a6a010000"
+          ],
+          "B": [],
+          "C": [
+            "3718023K0071 v",
+            "REPEAT_8B@0: 1a46210a6a010000"
+          ]
+        },
+        "consistent": true,
+        "note": "2 methods reported ECU-IDs"
+      },
+      "data_offset": {
+        "values": {
+          "A": 24,
+          "B": 0,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "file": "air.bin",
+    "methods": {
+      "A": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "01feffffffffffff01fe02fd03fc04fb",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "01feffffffffffff01fe02fd03fc04fb",
+        "ecu_ids": [],
+        "data_offset": 128,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          4096,
+          4096,
+          4096
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "79dfb6aedb90a4cc6e23eefb411450b5",
+          "79dfb6aedb90a4cc6e23eefb411450b5",
+          "79dfb6aedb90a4cc6e23eefb411450b5"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "01feffffffffffff01fe02fd03fc04fb",
+          "01feffffffffffff01fe02fd03fc04fb",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [],
+          "B": [],
+          "C": []
+        },
+        "consistent": true,
+        "note": "Only 1 method reports ECU-IDs \u2014 consistency not applicable (N/A)"
+      },
+      "data_offset": {
+        "values": {
+          "A": 0,
+          "B": 128,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "file": "a0303.bin",
+    "methods": {
+      "A": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "80072008ffffffffffffffffffffffff",
+        "ecu_ids": [
+          "1-PARFW",
+          "1-xAzF",
+          "xdP<2("
+        ],
+        "data_offset": 0,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "80072008ffffffffffffffffffffffff",
+        "ecu_ids": [],
+        "data_offset": 33440,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "",
+        "ecu_ids": [
+          "1-PARFW",
+          "1-xAzF",
+          "xdP<2("
+        ],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          393216,
+          393216,
+          393216
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "ef8ed3b163a4180af7eb240105650ec3",
+          "ef8ed3b163a4180af7eb240105650ec3",
+          "ef8ed3b163a4180af7eb240105650ec3"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "80072008ffffffffffffffffffffffff",
+          "80072008ffffffffffffffffffffffff",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [
+            "1-PARFW",
+            "1-xAzF",
+            "xdP<2("
+          ],
+          "B": [],
+          "C": [
+            "1-PARFW",
+            "1-xAzF",
+            "xdP<2("
+          ]
+        },
+        "consistent": true,
+        "note": "2 methods reported ECU-IDs"
+      },
+      "data_offset": {
+        "values": {
+          "A": 0,
+          "B": 33440,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 2,
+    "file": "scums.bin",
+    "methods": {
+      "A": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "1a46210a6a0100001a46210a6a010000",
+        "ecu_ids": [
+          "3718023K0071 v",
+          "REPEAT_8B@0: 1a46210a6a010000"
+        ],
+        "data_offset": 24,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "1a46210a6a0100001a46210a6a010000",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "",
+        "ecu_ids": [
+          "3718023K0071 v",
+          "REPEAT_8B@0: 1a46210a6a010000"
+        ],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          256,
+          256,
+          256
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "90b68b747fd1dc1dcc7d34810a7b6c9a",
+          "90b68b747fd1dc1dcc7d34810a7b6c9a",
+          "90b68b747fd1dc1dcc7d34810a7b6c9a"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "1a46210a6a0100001a46210a6a010000",
+          "1a46210a6a0100001a46210a6a010000",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [
+            "3718023K0071 v",
+            "REPEAT_8B@0: 1a46210a6a010000"
+          ],
+          "B": [],
+          "C": [
+            "3718023K0071 v",
+            "REPEAT_8B@0: 1a46210a6a010000"
+          ]
+        },
+        "consistent": true,
+        "note": "2 methods reported ECU-IDs"
+      },
+      "data_offset": {
+        "values": {
+          "A": 24,
+          "B": 0,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 2,
+    "file": "air.bin",
+    "methods": {
+      "A": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "01feffffffffffff01fe02fd03fc04fb",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "01feffffffffffff01fe02fd03fc04fb",
+        "ecu_ids": [],
+        "data_offset": 128,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          4096,
+          4096,
+          4096
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "79dfb6aedb90a4cc6e23eefb411450b5",
+          "79dfb6aedb90a4cc6e23eefb411450b5",
+          "79dfb6aedb90a4cc6e23eefb411450b5"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "01feffffffffffff01fe02fd03fc04fb",
+          "01feffffffffffff01fe02fd03fc04fb",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [],
+          "B": [],
+          "C": []
+        },
+        "consistent": true,
+        "note": "Only 1 method reports ECU-IDs \u2014 consistency not applicable (N/A)"
+      },
+      "data_offset": {
+        "values": {
+          "A": 0,
+          "B": 128,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 2,
+    "file": "a0303.bin",
+    "methods": {
+      "A": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "80072008ffffffffffffffffffffffff",
+        "ecu_ids": [
+          "1-PARFW",
+          "1-xAzF",
+          "xdP<2("
+        ],
+        "data_offset": 0,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "80072008ffffffffffffffffffffffff",
+        "ecu_ids": [],
+        "data_offset": 33440,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "",
+        "ecu_ids": [
+          "1-PARFW",
+          "1-xAzF",
+          "xdP<2("
+        ],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          393216,
+          393216,
+          393216
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "ef8ed3b163a4180af7eb240105650ec3",
+          "ef8ed3b163a4180af7eb240105650ec3",
+          "ef8ed3b163a4180af7eb240105650ec3"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "80072008ffffffffffffffffffffffff",
+          "80072008ffffffffffffffffffffffff",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [
+            "1-PARFW",
+            "1-xAzF",
+            "xdP<2("
+          ],
+          "B": [],
+          "C": [
+            "1-PARFW",
+            "1-xAzF",
+            "xdP<2("
+          ]
+        },
+        "consistent": true,
+        "note": "2 methods reported ECU-IDs"
+      },
+      "data_offset": {
+        "values": {
+          "A": 0,
+          "B": 33440,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 3,
+    "file": "scums.bin",
+    "methods": {
+      "A": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "1a46210a6a0100001a46210a6a010000",
+        "ecu_ids": [
+          "3718023K0071 v",
+          "REPEAT_8B@0: 1a46210a6a010000"
+        ],
+        "data_offset": 24,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "1a46210a6a0100001a46210a6a010000",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 256,
+        "md5": "90b68b747fd1dc1dcc7d34810a7b6c9a",
+        "first_16": "",
+        "ecu_ids": [
+          "3718023K0071 v",
+          "REPEAT_8B@0: 1a46210a6a010000"
+        ],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          256,
+          256,
+          256
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "90b68b747fd1dc1dcc7d34810a7b6c9a",
+          "90b68b747fd1dc1dcc7d34810a7b6c9a",
+          "90b68b747fd1dc1dcc7d34810a7b6c9a"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "1a46210a6a0100001a46210a6a010000",
+          "1a46210a6a0100001a46210a6a010000",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [
+            "3718023K0071 v",
+            "REPEAT_8B@0: 1a46210a6a010000"
+          ],
+          "B": [],
+          "C": [
+            "3718023K0071 v",
+            "REPEAT_8B@0: 1a46210a6a010000"
+          ]
+        },
+        "consistent": true,
+        "note": "2 methods reported ECU-IDs"
+      },
+      "data_offset": {
+        "values": {
+          "A": 24,
+          "B": 0,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 3,
+    "file": "air.bin",
+    "methods": {
+      "A": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "01feffffffffffff01fe02fd03fc04fb",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "01feffffffffffff01fe02fd03fc04fb",
+        "ecu_ids": [],
+        "data_offset": 128,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 4096,
+        "md5": "79dfb6aedb90a4cc6e23eefb411450b5",
+        "first_16": "",
+        "ecu_ids": [],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          4096,
+          4096,
+          4096
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "79dfb6aedb90a4cc6e23eefb411450b5",
+          "79dfb6aedb90a4cc6e23eefb411450b5",
+          "79dfb6aedb90a4cc6e23eefb411450b5"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "01feffffffffffff01fe02fd03fc04fb",
+          "01feffffffffffff01fe02fd03fc04fb",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [],
+          "B": [],
+          "C": []
+        },
+        "consistent": true,
+        "note": "Only 1 method reports ECU-IDs \u2014 consistency not applicable (N/A)"
+      },
+      "data_offset": {
+        "values": {
+          "A": 0,
+          "B": 128,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  },
+  {
+    "round": 3,
+    "file": "a0303.bin",
+    "methods": {
+      "A": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "80072008ffffffffffffffffffffffff",
+        "ecu_ids": [
+          "1-PARFW",
+          "1-xAzF",
+          "xdP<2("
+        ],
+        "data_offset": 0,
+        "source": "fingerprint logic + ecu_analyzer.py"
+      },
+      "B": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "80072008ffffffffffffffffffffffff",
+        "ecu_ids": [],
+        "data_offset": 33440,
+        "source": "map_detector.py",
+        "note": "ecu_ids not extracted by this method (N/A for offset-only comparison)"
+      },
+      "C": {
+        "binary_size": 393216,
+        "md5": "ef8ed3b163a4180af7eb240105650ec3",
+        "first_16": "",
+        "ecu_ids": [
+          "1-PARFW",
+          "1-xAzF",
+          "xdP<2("
+        ],
+        "data_offset": 0,
+        "source": "build_ecu_db.py + ecu_database.py",
+        "note": "first_16 and data_offset not stored in DB record (compute from fingerprint.py)"
+      }
+    },
+    "comparison": {
+      "binary_size": {
+        "values": [
+          393216,
+          393216,
+          393216
+        ],
+        "consistent": true
+      },
+      "md5": {
+        "values": [
+          "ef8ed3b163a4180af7eb240105650ec3",
+          "ef8ed3b163a4180af7eb240105650ec3",
+          "ef8ed3b163a4180af7eb240105650ec3"
+        ],
+        "consistent": true
+      },
+      "first_16": {
+        "values": [
+          "80072008ffffffffffffffffffffffff",
+          "80072008ffffffffffffffffffffffff",
+          ""
+        ],
+        "consistent": true,
+        "note": "All methods that report first_16 agree (some N/A)"
+      },
+      "ecu_ids": {
+        "values": {
+          "A": [
+            "1-PARFW",
+            "1-xAzF",
+            "xdP<2("
+          ],
+          "B": [],
+          "C": [
+            "1-PARFW",
+            "1-xAzF",
+            "xdP<2("
+          ]
+        },
+        "consistent": true,
+        "note": "2 methods reported ECU-IDs"
+      },
+      "data_offset": {
+        "values": {
+          "A": 0,
+          "B": 33440,
+          "C": 0
+        },
+        "consistent": true,
+        "note": "Offset not reported by all methods (N/A for comparison)"
+      }
+    }
+  }
+]
