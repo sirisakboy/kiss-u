@@ -1,51 +1,61 @@
 # Poolside Skills Configuration
 # Source: https://github.com/sirisakboy/sell/
-# Import URL: https://github.com/sirisakboy/sell/tree/main/skills/
+# Import URLs: https://github.com/sirisakboy/sell/tree/main/.claude/skills/<skill>/
 
 skills:
   MotorBoy-ECU:
     source: github
-    url: https://github.com/sirisakboy/sell/tree/main/skills/MotorBoy-ECU/
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
     version: "2.3.0"
     language: en
     description: "Complete Honda motorcycle ECU reverse-engineering toolkit"
-    import:
-      command: "pool skills add https://github.com/sirisakboy/sell/tree/main/skills/MotorBoy-ECU/"
-      mode: "read-only"
-      sync: "auto-from-source"
+    import-mode: read-only
+    auto-sync: true
 
   advanced-coding:
     source: github
-    url: https://github.com/sirisakboy/sell/tree/main/skills/advanced-coding/
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/advanced-coding/
     version: "1.3.0"
     language: en
+    import-mode: read-only
+    auto-sync: true
 
   super-coding:
     source: github
-    url: https://github.com/sirisakboy/sell/tree/main/skills/super-coding/
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/super-coding/
     version: "1.2.0"
     language: en
+    import-mode: read-only
+    auto-sync: true
 
   configure-sandbox:
     source: github
-    url: https://github.com/sirisakboy/sell/tree/main/skills/configure-sandbox/
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/configure-sandbox/
     version: "0.2.0"
     language: en
+    import-mode: read-only
+    auto-sync: true
 
   pool-product-reference:
     source: github
-    url: https://github.com/sirisakboy/sell/tree/main/skills/pool-product-reference/
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/pool-product-reference/
     version: "0.3.0"
     language: en
+    import-mode: read-only
+    auto-sync: true
 
   skill-creator:
     source: github
-    url: https://github.com/sirisakboy/sell/tree/main/skills/skill-creator/
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/skill-creator/
     version: "0.3.0"
     language: en
+    import-mode: read-only
+    auto-sync: true
 
-# Global poolside agent settings
-agent:
-  default_model: "sirisakkhacha/autoboy:latest"
-  skills_enabled: true
-  auto_sync: true
+# Import instructions:
+# Paste any of these URLs into poolside's "Add skill" → "Import from GitHub":
+#   https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
+#
+# Or import the entire repo:
+#   https://github.com/sirisakboy/sell/
+#   (poolside will auto-discover all skill folders under .claude/skills/)
