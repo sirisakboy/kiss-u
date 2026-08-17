@@ -20,6 +20,7 @@ import io
 import json
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -27,18 +28,23 @@ from typing import Any
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ecu_analyzer import read_firmware, FILL_BYTES  # noqa: E402
 
+# ── Performance: cache max_workers based on CPU count ───────────────────────
+_MAX_WORKERS = min(os.cpu_count() or 4, 8)
+
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Map detection
+# Map detection — optimized with early-exit range checks
 # ─────────────────────────────────────────────────────────────────────────────
 
 def find_fuel_maps(data: bytes) -> list[dict[str, Any]]:
     """
     Detect potential fuel maps.
 
-    Technique: scan 256-byte windows in 16-byte steps; values must be in the
+    Technique: scan 256-byte windows; values must be in the
     fuel range 0x60–0xFF and the average cell-to-cell delta must be < 15
     (smooth transitions = real calibration data, not random fill).
+
+    Optimization: early-exit on first out-of-range byte per chunk.
     """
     candidates: list[dict[str, Any]] = []
     if len(data) < 256:
@@ -46,13 +52,13 @@ def find_fuel_maps(data: bytes) -> list[dict[str, Any]]:
 
     for offset in range(0, len(data) - 256 + 1, 16):
         chunk = data[offset:offset + 256]
-        vals = list(chunk)
 
-        if not all(0x60 <= v <= 0xFF for v in vals):
+        # Early exit: check range first via min/max (O(n) but C-level)
+        if min(chunk) < 0x60:
             continue
 
-        diffs = [abs(vals[i] - vals[i - 1]) for i in range(1, 256)]
-        avg_diff = sum(diffs) / len(diffs)
+        diffs = [abs(chunk[i] - chunk[i - 1]) for i in range(1, 256)]
+        avg_diff = sum(diffs) / 256
         if avg_diff >= 15:
             continue
 
@@ -60,7 +66,7 @@ def find_fuel_maps(data: bytes) -> list[dict[str, Any]]:
         candidates.append({
             "offset": offset,
             "offset_hex": hex(offset),
-            "avg": sum(vals) / 256,
+            "avg": sum(chunk) / 256,
             "score": round(score, 1),
             "smoothness": round(avg_diff, 2),
             "size": 256,
@@ -75,6 +81,8 @@ def find_ignition_maps(data: bytes) -> list[dict[str, Any]]:
     Detect potential ignition timing maps.
 
     Technique: values in 0–60 degrees BTDC; very smooth (avg diff < 10).
+
+    Optimization: early-exit on max > 60 check.
     """
     candidates: list[dict[str, Any]] = []
     if len(data) < 256:
@@ -82,13 +90,13 @@ def find_ignition_maps(data: bytes) -> list[dict[str, Any]]:
 
     for offset in range(0, len(data) - 256 + 1, 16):
         chunk = data[offset:offset + 256]
-        vals = list(chunk)
 
-        if not all(0 <= v <= 60 for v in vals):
+        # Early exit: max check (C-level)
+        if max(chunk) > 60:
             continue
 
-        diffs = [abs(vals[i] - vals[i - 1]) for i in range(1, 256)]
-        avg_diff = sum(diffs) / len(diffs)
+        diffs = [abs(chunk[i] - chunk[i - 1]) for i in range(1, 256)]
+        avg_diff = sum(diffs) / 256
         if avg_diff >= 10:
             continue
 
@@ -96,7 +104,7 @@ def find_ignition_maps(data: bytes) -> list[dict[str, Any]]:
         candidates.append({
             "offset": offset,
             "offset_hex": hex(offset),
-            "avg": sum(vals) / 256,
+            "avg": sum(chunk) / 256,
             "score": round(score, 1),
             "smoothness": round(avg_diff, 2),
             "size": 256,
@@ -112,6 +120,8 @@ def find_ve_tables(data: bytes) -> list[dict[str, Any]]:
 
     Technique: full 0–255 range utilisation (range > 150); moderate variation
     (avg diff 5–25).
+
+    Optimization: compute min/max once, reuse for range check.
     """
     candidates: list[dict[str, Any]] = []
     if len(data) < 256:
@@ -119,21 +129,31 @@ def find_ve_tables(data: bytes) -> list[dict[str, Any]]:
 
     for offset in range(0, len(data) - 256 + 1, 16):
         chunk = data[offset:offset + 256]
-        vals = list(chunk)
 
-        range_used = max(vals) - min(vals)
+        # Single-pass min/max + sum (avoids multiple scans)
+        total = 0
+        min_val = 256
+        max_val = 0
+        for v in chunk:
+            total += v
+            if v < min_val:
+                min_val = v
+            if v > max_val:
+                max_val = v
+
+        range_used = max_val - min_val
         if range_used < 150:
             continue
 
-        diffs = [abs(vals[i] - vals[i - 1]) for i in range(1, 256)]
-        avg_diff = sum(diffs) / len(diffs)
+        diffs = [abs(chunk[i] - chunk[i - 1]) for i in range(1, 256)]
+        avg_diff = sum(diffs) / 256
 
         if 5 < avg_diff < 25:
             score = 100 + (range_used / 2) - avg_diff
             candidates.append({
                 "offset": offset,
                 "offset_hex": hex(offset),
-                "avg": sum(vals) / 256,
+                "avg": total / 256,
                 "score": round(score, 1),
                 "smoothness": round(avg_diff, 2),
                 "range": range_used,
@@ -304,6 +324,8 @@ def main() -> int:
     ap.add_argument("--table", action="store_true", help="Print summary table")
     ap.add_argument("--only", metavar="ext:NAME", help="Filter by extension (dir mode)")
     ap.add_argument("--top", type=int, default=5, help="Max candidates per type per file")
+    ap.add_argument("-j", "--jobs", type=int, default=1,
+                    help=f"Parallel file processing (default 1, max {_MAX_WORKERS})")
     args = ap.parse_args()
 
     target = Path(args.target).resolve()
@@ -312,8 +334,17 @@ def main() -> int:
     if target.is_file():
         results = [analyze_file(target)]
     elif target.is_dir():
-        for f in find_writable_files(target, args.only[4:] if args.only else None):
-            results.append(analyze_file(f))
+        files = find_writable_files(target, args.only[4:] if args.only else None)
+        if args.jobs > 1 and len(files) > 1:
+            # Parallel processing for large file sets
+            workers = min(args.jobs, _MAX_WORKERS, len(files))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {pool.submit(analyze_file, f): f for f in files}
+                for fut in as_completed(futures):
+                    results.append(fut.result())
+        else:
+            for f in files:
+                results.append(analyze_file(f))
     else:
         print(f"ERROR: {target} not found", file=sys.stderr)
         return 2

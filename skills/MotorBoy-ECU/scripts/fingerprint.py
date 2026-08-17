@@ -20,8 +20,9 @@ import hashlib
 import json
 import os
 import sys
-from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
+from pathlib import Path
 
 
 # ---------------------------------------------------------------------------
@@ -87,8 +88,16 @@ def fingerprint_file(path: Path) -> dict[str, Any]:
     alignment = largest_pow2_divisor(binary_size) if binary_size > 0 else 0
 
     if binary_size > 0:
-        md5 = hashlib.md5(content).hexdigest()
-        sha256 = hashlib.sha256(content).hexdigest()
+        # Single-pass hashing: feed content to both hashers simultaneously
+        md5_h = hashlib.md5()
+        sha256_h = hashlib.sha256()
+        # Process in chunks to avoid memory spikes on large files
+        for i in range(0, binary_size, 65536):
+            chunk = content[i:i + 65536]
+            md5_h.update(chunk)
+            sha256_h.update(chunk)
+        md5 = md5_h.hexdigest()
+        sha256 = sha256_h.hexdigest()
         first_16 = content[:16].hex()
     else:
         md5 = hashlib.md5(b"").hexdigest()
@@ -107,17 +116,28 @@ def fingerprint_file(path: Path) -> dict[str, Any]:
     }
 
 
-def scan_repo(root: Path, only_ext: str | None = None) -> list[dict[str, Any]]:
+def scan_repo(root: Path, only_ext: str | None = None, jobs: int = 1) -> list[dict[str, Any]]:
     """Walk *root* recursively, fingerprinting every .bin/.hex file."""
-    results: list[dict[str, Any]] = []
-    for dirpath, _dirs, files in os.walk(root):
-        for fname in sorted(files):
+    files: list[Path] = []
+    for dirpath, _dirs, filenames in os.walk(root):
+        for fname in sorted(filenames):
             fpath = Path(dirpath) / fname
             if only_ext and not fname.endswith(f".{only_ext}"):
                 continue
-            if f"/.{fname}" not in str(fpath):  # skip dotfiles
-                results.append(fingerprint_file(fpath))
-    return results
+            if fname.startswith("."):  # skip dotfiles
+                continue
+            files.append(fpath)
+
+    if jobs > 1 and len(files) > 1:
+        results: list[dict[str, Any]] = []
+        workers = min(jobs, min(os.cpu_count() or 4, 8), len(files))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(fingerprint_file, f): f for f in files}
+            for fut in as_completed(futures):
+                results.append(fut.result())
+        return results
+    else:
+        return [fingerprint_file(f) for f in files]
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +203,8 @@ def main() -> int:
                     help="Known-fingerprint JSON file for correlation matching")
     ap.add_argument("--report", type=Path,
                     help="Write CSV correlation report (requires --db)")
+    ap.add_argument("-j", "--jobs", type=int, default=1,
+                    help="Parallel file processing (default 1, max 8)")
     args = ap.parse_args()
 
     root = Path(args.repo).resolve()
@@ -194,7 +216,7 @@ def main() -> int:
     if args.only and args.only.startswith("ext:"):
         only_ext = args.only[4:]
 
-    rows = scan_repo(root, only_ext)
+    rows = scan_repo(root, only_ext, args.jobs)
 
     if args.output:
         args.output.write_text(json.dumps(rows, indent=2))
