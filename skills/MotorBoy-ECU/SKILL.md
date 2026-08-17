@@ -2,7 +2,7 @@
 name: MotorBoy-ECU
 description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   language: en
   optimized: true
   stdlib-only: true
@@ -13,7 +13,7 @@ metadata:
   email: sirisakkhacha@gmail.com
 ---
 
-# MotorBoy-ECU v2.2.0
+# MotorBoy-ECU v2.3.0
 
 Complete Honda motorcycle ECU reverse-engineering toolkit by MotorBoy_TH (sirisakkhacha@gmail.com). Merges the original MotorBoy ECU source scripts with the optimized stdlib-only analysis pipeline.
 
@@ -43,6 +43,9 @@ python3 $SCRIPTS/ai/autotune_engine.py "$REPO"
 
 # 5. ECU communication via K-Line/FTDI (requires hardware)
 python3 $SCRIPTS/eculib/__main__.py --list-devices
+
+# 6. XDF map parsing (requires pandas + xlsxwriter)
+python3 $SCRIPTS/xdf/xdf_merge.py input.xdf input.map firmware.bin
 
 # 4. ECU database lookup + table parsing (uses original ecu_xdf_database.py engine)
 python3 $SCRIPTS/ecu_database.py list
@@ -123,7 +126,7 @@ Two AI-driven modules are integrated from `/run/media/boy/BACKUP-FILE/ECU-M/ai-m
 
 ### ECU Communication Library (`scripts/eculib/`)
 
-ECU K-Line/FTDI communication library integrated from Telegram (`/home/boy/ดาวน์โหลด/Telegram Desktop/eculib/eculib/`):
+ECU K-Line/FTDI communication library integrated from Telegram (`Telegram eculib/`):
 
 | eculib Script | Lines | Purpose | Key Classes / Functions |
 |--------------|-------|---------|------------------------|
@@ -143,6 +146,27 @@ ECU K-Line/FTDI communication library integrated from Telegram (`/home/boy/ด�
 - `get_faults()`: Added `None` check on `send_command()` return — prevents `TypeError` on timeout
 - `send_command()`: Mutable default arg `data=[]` → `data=None` (Python antipattern)
 - `format_message()`: `assert` → `raise ValueError` (asserts stripped under `-O` flag)
+
+### XDF Map Parser (`scripts/xdf/`)
+
+XDF (TunerPro) map extraction, inspection, and merge tool integrated from `xdf-parser repo`:
+
+| XDF Script | Lines | Purpose | Key Classes / Functions |
+|-----------|-------|---------|------------------------|
+| `xdf_merge.py` | 1,031 | Parse XDF + BIN, extract maps, export to Excel/JSON, merge XDF | `XDFParser`, `eval_formula()`, `find_size()`, `find_val()`, `merge_data()`, `merge_map_into_xdf()`, `find_result_table()` |
+
+**XDF Parser Features:**
+- Parse TunerPro `.xdf` definition files (XML-based)
+- Extract map tables from `.bin` firmware images using XDF metadata
+- Export extracted tables to Excel (`.xlsx`) and JSON
+- Detect missing maps and auto-add them to XDF
+- Generate merged `.xdf` ready for TunerPro
+- 35 functions covering formula evaluation, checksum validation, table merging
+
+**Bug Fixes Applied to xdf_merge.py:**
+- `find_result_table()`: `==` → `=` assignment (result was never stored, always `None`)
+- `find_size()`: `Rowcount * Rowcount` → `Rowcount * Colcount` (wrong dimension multiplication)
+- `eval_formula()`: Restricted `__builtins__` to safe functions only (`abs`, `round`, `min`, `max`)
 
 ### File Input Support
 - **Directory** (recursive scan) — all scripts accept directories (except `ecu_database.py`)
@@ -279,7 +303,10 @@ Verify consistency across all methods                       ← verify_consisten
 | **Source script integration** | Full provenance | All 15 original MotorBoy skill scripts preserved in `scripts/source/` |
 | **AI model integration** | Extended capability | `ecu_ai_analyzer.py` + `autotune_engine.py` from `ai-models/` added to `scripts/ai/` |
 | **ECU communication library** | Hardware I/O | `eculib` (base.py, honda.py) from Telegram added to `scripts/eculib/` with 3 bug fixes |
-| **Bug fixes in eculib** | Stability | None-check on send_command, mutable default arg, assert→ValueError |
+| **Bug fixes in eculib** | Stability | None-check, mutable default arg, assert→ValueError |
+| **ECU communication library** | Hardware I/O | `eculib` (base.py, honda.py) from Telegram with 3 bug fixes |
+| **XDF map parser** | Extended capability | `xdf_merge.py` from xdf-parser with 3 bug fixes |
+| **Bug fixes in xdf_merge.py** | Stability | `==`→`=` assignment, `Rowcount*Rowcount`→`Rowcount*Colcount`, restricted eval builtins |
 
 ---
 
@@ -305,6 +332,8 @@ MotorBoy-ECU/
 │   │   ├── honda.py                     — Honda ECU protocol (270 lines)
 │   │   ├── __init__.py                  — Package init (3 lines)
 │   │   └── __main__.py                  — CLI for FTDI testing (53 lines)
+│   ├── xdf/                             — XDF map parser (from xdf_parser-main)
+│   │   └── xdf_merge.py                 — XDF+BIN map extraction + merge (1031 lines)
 │   └── source/                          — Original MotorBoy skill scripts (15 files)
 │       ├── __init__.py                  — Package manifest (v5.0.0, all 12 skill exports)
 │       ├── ecu_xdf_database.py          — ECU database + XDF table engine (499 lines)
