@@ -18,7 +18,7 @@ Use this skill to optimize system performance, manage memory usage, and prevent 
 ### 1. General Optimization (Performance, Memory, & Interruptions)
 Run the provided optimization script to apply performance/memory tweaks and prevent interruptions:
 ```bash
-bash /home/boy/fuck-u/skills/system-edision/scripts/optimize_system.sh
+bash /home/boy/fuck-u/skills/system-edition/scripts/optimize_system.sh
 ```
 
 ### 2. Manual Configuration (Advanced)
