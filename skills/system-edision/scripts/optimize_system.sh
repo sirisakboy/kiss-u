@@ -20,7 +20,6 @@ else
 fi
 
 # 2. Disable Screen Timeout
-# Assuming X11 environment
 if command -v xset &> /dev/null; then
     xset s off
     xset -dpms
@@ -28,10 +27,15 @@ if command -v xset &> /dev/null; then
 fi
 
 # 3. System Stability (Sysctl tweaks)
-# Note: These are example tweaks for low-latency/server-like stability.
-# Adjust as per specific needs.
+# vm.swappiness=10: Lower value favors keeping apps in RAM.
+# vm.vfs_cache_pressure=50: Encourages kernel to keep vfs cache.
 sudo sysctl -w vm.swappiness=10 &> /dev/null
 sudo sysctl -w vm.vfs_cache_pressure=50 &> /dev/null
 log "Applied sysctl tweaks (vm.swappiness=10, vm.vfs_cache_pressure=50)"
+
+# 4. RAM/Swap Optimization (Advice)
+# Note: Enabling zRAM is highly recommended for low-RAM systems.
+# Consider installing 'zram-tools' or 'zram-config'.
+log "RAM/Swap Optimization: Suggest installing zRAM for better memory compression."
 
 log "Optimization complete."
