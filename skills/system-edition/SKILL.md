@@ -42,7 +42,7 @@ stutter or wake up mid-work.
 | **Security** | kexec, dmesg, kptr, perf, core-dump | hardened |
 
 ## Productivity — Shell
-To speed up shell operations, we use `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins for Oh My Zsh. Note that these require the Zsh shell.
+To speed up shell operations and get a Kali-like appearance, we use `zsh-autosuggestions`, `zsh-syntax-highlighting`, and the `powerlevel10k` theme for Oh My Zsh. Note that these require the Zsh shell.
 
 ### Setup
 1. Install Oh My Zsh (if not already installed):
@@ -50,14 +50,16 @@ To speed up shell operations, we use `zsh-autosuggestions` and `zsh-syntax-highl
    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
    ```
 
-2. Clone the plugins into the Oh My Zsh custom plugins directory:
+2. Clone the plugins and theme into the Oh My Zsh custom directory:
    ```bash
    git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+   git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/themes/powerlevel10k
    ```
 
-3. Enable them in `~/.zshrc`:
+3. Enable them and set the theme in `~/.zshrc`:
    ```bash
+   ZSH_THEME="powerlevel10k/powerlevel10k"
    plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
    ```
 
@@ -65,6 +67,7 @@ To speed up shell operations, we use `zsh-autosuggestions` and `zsh-syntax-highl
    ```zsh
    source ~/.zshrc
    ```
+   *Follow the on-screen configuration wizard to customize the theme.*
 
 ## Quick Start
 ```bash
