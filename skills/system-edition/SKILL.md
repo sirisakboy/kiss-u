@@ -42,22 +42,27 @@ stutter or wake up mid-work.
 | **Security** | kexec, dmesg, kptr, perf, core-dump | hardened |
 
 ## Productivity — Shell
-To speed up shell operations, we use `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins for Oh My Zsh.
+To speed up shell operations, we use `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins for Oh My Zsh. Note that these require the Zsh shell.
 
 ### Setup
-1. Clone the plugins into the Oh My Zsh custom plugins directory:
+1. Install Oh My Zsh (if not already installed):
+   ```bash
+   sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+   ```
+
+2. Clone the plugins into the Oh My Zsh custom plugins directory:
    ```bash
    git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
    ```
 
-2. Enable them in `~/.zshrc`:
+3. Enable them in `~/.zshrc`:
    ```bash
    plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
    ```
 
-3. Apply changes:
-   ```bash
+4. Apply changes (must be run within zsh):
+   ```zsh
    source ~/.zshrc
    ```
 
