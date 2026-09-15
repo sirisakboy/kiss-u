@@ -61,6 +61,15 @@ skills:
     import-mode: read-only
     auto-sync: true
 
+  design-critique:
+    source: github
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/design-critique/
+    version: "0.1.0"
+    language: en
+    description: "Get structured design feedback on usability, hierarchy, and consistency"
+    import-mode: read-only
+    auto-sync: true
+
 # Import instructions:
 # Paste any of these URLs into poolside's "Add skill" → "Import from GitHub":
 #   https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
