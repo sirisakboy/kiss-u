@@ -70,6 +70,11 @@ input: <path> sha256=<hex>
 definition/xdf: <path> sha256=<hex>   (when a definition was used)
 ```
 
+**Every report must answer three questions** (MotorBoy discipline #3):
+*What is it? Why is it like this? How was it built?* — the stamp covers
+what/where, verdict reasons cover why, tool+version cover how. A report that
+cannot answer all three is not finished.
+
 ## Stop Conditions (apply to every Batch-1 sub-skill)
 
 - format `unknown` / `text-other` that cannot be routed safely, unreadable file, empty file;
