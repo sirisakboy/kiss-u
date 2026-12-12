@@ -13,9 +13,17 @@ XDF → Excel + JSON exporter
 
 import xml.etree.ElementTree as ET
 from pathlib import Path
-import pandas as pd
 import json
 import sys
+try:
+    import pandas as pd
+except ImportError as _e:  # friendly, actionable error instead of a traceback
+    sys.stderr.write(
+        "xdf_merge.py requires pandas (and xlsxwriter for Excel export).\n"
+        f"  missing module: {_e.name}\n"
+        "  install with:   python3 -m pip install pandas xlsxwriter\n"
+    )
+    raise SystemExit(2)
 import random
 import pprint
 import math

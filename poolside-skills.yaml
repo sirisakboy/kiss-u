@@ -15,9 +15,9 @@ skills:
   MotorBoy-ECU:
     source: github
     url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
-    version: "2.3.0"
+    version: "2.5.0"
     language: en
-    description: "Complete Honda motorcycle ECU reverse-engineering toolkit"
+    description: "Complete Honda motorcycle ECU reverse-engineering toolkit with offline non-destructive file sub-skills and enforcement tools"
     import-mode: read-only
     auto-sync: true
 

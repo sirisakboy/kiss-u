@@ -1,8 +1,8 @@
 ---
 name: MotorBoy-ECU
-description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats.
+description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats. Batch-1 offline non-destructive file-work sub-skills (intake, format triage, XDF conversion review, profile evidence, map extraction, diff review, checksum validation, calibration review, profile authoring, TCU boundary) live under subskills/, each enforced by a dedicated stdlib-only tool under scripts/ (offline_*), and never modify original files.
 metadata:
-  version: "2.3.0"
+  version: "2.5.0"
   language: en
   optimized: true
   stdlib-only: true
@@ -24,21 +24,28 @@ metadata:
   import-mode: read-only
   sync: auto-from-source
 ---
-    - ecu
-    - honda
-    - firmware
-    - reverse-engineering
-    - bin
-    - hex
-    - xdf
----
-# MotorBoy-ECU v2.3.0
+# MotorBoy-ECU v2.5.0
 Complete Honda motorcycle ECU reverse-engineering toolkit by MotorBoy_TH (sirisakkhacha@gmail.com). Merges the original MotorBoy ECU source scripts with the optimized stdlib-only analysis pipeline.
 ---
 ## 🚀 Quick Start (Copy-Paste)
 ```bash
 REPO="/path/to/ecu/firmware/repo"
 SCRIPTS="$(dirname "$0")/../scripts"   # or ~/.config/poolside/skills/MotorBoy-ECU/scripts
+# 0. Offline intake — content-based type detection + sha256 manifest + working copy (originals untouched)
+python3 $SCRIPTS/offline_intake.py "$REPO" --workspace work/intake --manifest manifest.json
+# 0b. Before/after diff report — inputs read-only, report is a new file
+python3 $SCRIPTS/offline_diff.py before.bin after.bin --out work/out/diff-report.md
+# 0c. Review a TunerPro XDF conversion (binary/non-XML definitions are refused)
+python3 $SCRIPTS/offline_xdf_review.py def.xdf --bin rom.bin --out work/out/xdf-review.md
+# 0d. Extract tables from a VERIFIED definition → provenance CSVs + manifest (new files)
+python3 $SCRIPTS/offline_map_extract.py --xdf def.xdf --bin rom.bin --out work/out/maps
+# 0e. Evidence records → compatibility verdict (a string match alone = candidate, never compatible)
+python3 $SCRIPTS/offline_evidence.py verdict --store evidence.json --reference "cited source"
+# 0f. Checksum validation with hard preconditions (any missing → verdict unknown, stop)
+python3 $SCRIPTS/offline_checksum.py rom.bin --algorithm sum8 --offset 0x0 --length 256 \
+    --reference "cited source" --test-input 010203 --test-expected 6 --expect 0xCA
+# 0g. Author a partial profile (missing fields marked TODO(no-data); from-scratch is never flash-ready)
+python3 $SCRIPTS/offline_profile.py scaffold --out work/out/profile.xml --set rom_id=UNKNOWN
 # 1. Fingerprints + correlation (parallel: -j 4 for 4-core speedup)
 python3 $SCRIPTS/fingerprint.py "$REPO" -o fingerprints.json -j 4
 python3 $SCRIPTS/fingerprint.py "$REPO" --db known.json --report matches.csv -j 4
@@ -47,10 +54,9 @@ python3 $SCRIPTS/ecu_analyzer.py "$REPO" --table --compact --progress
 python3 $SCRIPTS/ecu_analyzer.py "$REPO" --checksum-offset 0x3fff8 --table -o analysis.json
 # 3. Map detection (parallel: -j 4, compact output)
 python3 $SCRIPTS/map_detector.py "$REPO" --table -j 4
-# 4. AI analysis (anomaly detection + performance scoring)
-python3 $SCRIPTS/ai/ecu_ai_analyzer.py "$REPO"
-# Automatic fuel/ignition tuning
-python3 $SCRIPTS/ai/autotune_engine.py "$REPO"
+# 4. AI module DEMO — simulated-data self-test; ignores $REPO (classes for integration, not a repo analyzer)
+python3 $SCRIPTS/ai/ecu_ai_analyzer.py
+python3 $SCRIPTS/ai/autotune_engine.py
 # 5. ECU communication via K-Line/FTDI (requires hardware)
 python3 $SCRIPTS/eculib/__main__.py --list-devices
 # 6. XDF map parsing (requires pandas + xlsxwriter)
@@ -63,8 +69,38 @@ python3 $SCRIPTS/ecu_database.py parse "$REPO/somefile.bin" --part 38770-K1M-T01
 python3 $SCRIPTS/build_ecu_db.py "$REPO" -o ecu-database.json --table
 python3 $SCRIPTS/build_ecu_db.py "$REPO/edacg" -o "$REPO/edacg/ecu-database.json" --only ext:bin
 # 6. Verify consistency (100% gate: 3 files × 3 methods × 3 rounds)
-python3 $SCRIPTS/verify_consistency.py
+python3 $SCRIPTS/verify_consistency.py --repo /path/to/test/files
 ```
+---
+## 🛡️ Offline File Sub-skills (Batch 1)
+Ten contracts for **offline, non-destructive** file work. Shared rules (workspace layout, manifest schema, provenance stamp, stop conditions) live in `references/offline-workflow.md`; per-skill procedures live in `subskills/`. **Originals are always read-only — every result is a new file.**
+| # | Sub-skill | Purpose | Hard guardrail |
+|---|-----------|---------|----------------|
+| 1 | [ecu-file-intake](subskills/ecu-file-intake.md) | Detect type from content, build hash manifest, make verified working copy | never modify/rename/delete a source; collisions are errors |
+| 2 | [ecu-format-triage](subskills/ecu-format-triage.md) | Separate BIN / HEX / S-record, XDF XML+binary, ECU XML, CSV, logs | unknown content → stop with hexdump, no guessing |
+| 3 | [ecu-xdf-convert-review](subskills/ecu-xdf-convert-review.md) | Review TunerPro RT-converted XDF sets (structure, addresses, dimensions) | unknown binary definitions → export via TunerPro RT, never hand-convert |
+| 4 | [ecu-profile-evidence](subskills/ecu-profile-evidence.md) | Link ROM-ID / part number / ECM ID as separate evidence records | string match alone = `candidate`, never `compatible` |
+| 5 | [ecu-map-extract](subskills/ecu-map-extract.md) | Extract tables only from verified definitions; CSV with address, dimension, scale, unit, provenance | unverified XDF → no extraction; heuristic hits stay `candidates` |
+| 6 | [ecu-diff-review](subskills/ecu-diff-review.md) | Compare files and before/after tables; reports and derived outputs | inputs read-only; report never written over an input |
+| 7 | [ecu-checksum-validate](subskills/ecu-checksum-validate.md) | Verify/repair checksums with algorithm + offset + reference + test vector | any precondition missing → verdict `unknown`, stop |
+| 8 | [ecu-calibration-review](subskills/ecu-calibration-review.md) | Review tuning proposals against data and stated scope | no evidence → `unverifiable`; never invent or smooth values |
+| 9 | [ecu-profile-author](subskills/ecu-profile-author.md) | Author partial XML/CSV/profile structures | every missing field marked `TODO(no-data)`; from-scratch ≠ flash-ready |
+| 10 | [tcu-file-analysis](subskills/tcu-file-analysis.md) | Keep TCU work on a separate track from ECU | no ECU markers/heuristics/checksum offsets applied to TCU files |
+**Batch flow:** `ecu-file-intake` → `ecu-format-triage` → (review / evidence / extract / diff / validate / calibrate / author) → `tcu-file-analysis` boundary check.
+
+**Tool matrix** — every offline sub-skill has a dedicated stdlib-only tool whose exit codes encode the guardrails (`0` ok · `1` fail/invalid · `2` refused/unknown-precondition · `3` warnings/candidate):
+
+| Sub-skill | Tool | Guardrail encoded in the tool |
+|-----------|------|-------------------------------|
+| `ecu-file-intake` + `ecu-format-triage` | `scripts/offline_intake.py` | content-based detection, hash manifest, mirror working copies, collisions never overwritten |
+| `ecu-xdf-convert-review` | `scripts/offline_xdf_review.py` | binary/non-XML definitions refused (exit 2) |
+| `ecu-profile-evidence` | `scripts/offline_evidence.py` | filename hints never counted; ≥2 independent observations + `--reference` for `compatible` |
+| `ecu-map-extract` | `scripts/offline_map_extract.py` | refuses to run unless the definition parses and reviews without `fail` |
+| `ecu-diff-review` | `scripts/offline_diff.py` | report refused if it would land on an input |
+| `ecu-checksum-validate` | `scripts/offline_checksum.py` | 4 preconditions + test vector enforced; missing → `unknown`, no repair |
+| `ecu-calibration-review` | `scripts/offline_diff.py` + judgment | mechanical diff only — verdicts stay human/agent judgment |
+| `ecu-profile-author` | `scripts/offline_profile.py` | `TODO(no-data)` markers mandatory; `flash-ready` gate refuses from-scratch/incomplete chains |
+| `tcu-file-analysis` | intake + triage (domain: tcu) | stops at the analysis boundary without TCU definitions |
 ---
 ## 📜 Script Overview
 ### Optimized Pipeline (Main `scripts/`)
@@ -76,6 +112,13 @@ python3 $SCRIPTS/verify_consistency.py
 | `ecu_database.py` | CLI for static ECU lookup + table parsing (uses XDF engine) | ECU defs, parsed tables | Adapted from `ecu_xdf_database.py` |
 | `build_ecu_db.py` | Full database assembly → `ecu-database.json` (size clustering + model/variant) | `ecu-database.json` | Original MotorBoy assembly script |
 | `verify_consistency.py` | Cross-validate 3 methods × 3 files × 3 rounds (100% consistency gate) | Pass/Fail report | Original MotorBoy verification |
+| `offline_intake.py` | Content-based type detection + MD5/SHA-256 manifest + verified working copy (read-only sources) | `manifest.json`, working copies | New — implements `ecu-file-intake` + `ecu-format-triage` |
+| `offline_diff.py` | Byte or CSV-table before/after diff; report is always a new file, never an input | diff report (markdown) | New — implements `ecu-diff-review` |
+| `offline_xdf_review.py` | TunerPro XDF conversion review + inventory diff; refuses binary/non-XML definitions | review report, inventory JSON | New — implements `ecu-xdf-convert-review` |
+| `offline_map_extract.py` | Table extraction from verified definitions with full provenance | CSVs + `extract-manifest.json` | New — implements `ecu-map-extract` |
+| `offline_evidence.py` | Evidence records + compatibility verdicts (independence rule enforced) | evidence store, verdict report | New — implements `ecu-profile-evidence` |
+| `offline_checksum.py` | Precondition-gated checksum verify/repair (test vector checked first) | validation report, repaired copy | New — implements `ecu-checksum-validate` |
+| `offline_profile.py` | Partial profile authoring with `TODO(no-data)` markers + flash-ready gate | profile + `.missing.json` sidecar | New — implements `ecu-profile-author` |
 ### Original Source Scripts (`scripts/source/`)
 All 15 original MotorBoy ECU skill scripts are preserved in `scripts/source/` for full provenance and reference. The `ecu_xdf_database.py`, `ecu_map_detection.py`, and `advanced_checksum_ecu_skill.py` modules directly feed the optimized pipeline. The remaining skill scripts provide extended ECU operations (read/write/flash/backup/recovery), OBD2 diagnostics, graphing, and UI/code review capabilities.
 #### Core Analysis Scripts (Integrated Into Pipeline)
@@ -103,7 +146,8 @@ All 15 original MotorBoy ECU skill scripts are preserved in `scripts/source/` fo
 |------|-------|---------|
 | `__init__.py` | 35 | ECU Skills Package — exports all 12 skill classes, `__version__ = '5.0.0'` |
 ### AI Model Scripts (`scripts/ai/`)
-Two AI-driven modules are integrated from `/run/media/boy/BACKUP-FILE/ECU-M/ai-models/`:
+Two AI-driven modules are integrated from `/run/media/boy/BACKUP-FILE/ECU-M/ai-models/`.
+> **Note (v2.5.0 review):** both CLIs are **demo/self-test entry points** — they run on simulated random data and ignore any directory argument. Use the exported classes for integration; they are not repo analyzers.
 | AI Script | Lines | Purpose | Key Classes / Functions |
 |----------|-------|---------|------------------------|
 | `ecu_ai_analyzer.py` | 640 | AI anomaly detection, performance analysis, fuel optimization | `SensorReading`, `AnalysisResult`, `AFRTable`, `DataLogger`, `ECUAIAnalyzer` |
@@ -230,6 +274,8 @@ Verify consistency across all methods                       ← verify_consisten
 | `references/ecu-analysis.md` | ECU-ID string patterns, header-block signatures, marker offsets, checksum algorithm matrix, standard ECU size definitions |
 | `references/ecu-definitions.json` | Static ECU database lookup (model, part number, MCU, flash size, table definitions, axis values) |
 | `references/verification_log.json` | Review 100% consistency test results (3 files × 3 methods × 3 rounds) |
+| `references/offline-workflow.md` | Non-destructive contract for all Batch-1 work — workspace layout, manifest schema, provenance stamp, stop conditions |
+| `subskills/*.md` | Per-skill procedures and guardrails for offline file work (see the Offline File Sub-skills table) |
 | `scripts/source/ecu_xdf_database.py` | Deep-dive into `ECUXDFDatabase` class methods, custom table parsing |
 | `scripts/source/ecu_map_detection.py` | Understand map detection scoring algorithm (fuel/ignition/VE heuristics) |
 | `scripts/source/advanced_checksum_ecu_skill.py` | Checksum verification internals, batch processing API |
@@ -267,7 +313,7 @@ Verify consistency across all methods                       ← verify_consisten
 ```
 MotorBoy-ECU/
 ├── LICENSE.txt                          — MIT License (MotorBoy_TH)
-├── SKILL.md                             — This file (v2.0.0)
+├── SKILL.md                             — This file (v2.5.0)
 ├── scripts/
 │   ├── fingerprint.py                   — Fingerprint extraction + correlation
 │   ├── ecu_analyzer.py                  — ECU-ID, offset, checksum analysis
@@ -275,6 +321,13 @@ MotorBoy-ECU/
 │   ├── ecu_database.py                  — CLI for ECU lookup + table parsing
 │   ├── build_ecu_db.py                  — Full database assembly
 │   ├── verify_consistency.py            — Cross-method consistency gate
+│   ├── offline_intake.py                — ecu-file-intake + ecu-format-triage (manifest, verified copy)
+│   ├── offline_diff.py                  — ecu-diff-review (byte/CSV diff, new-file reports)
+│   ├── offline_xdf_review.py            — ecu-xdf-convert-review (XDF review, inventory diff)
+│   ├── offline_map_extract.py           — ecu-map-extract (verified-definition CSV export)
+│   ├── offline_evidence.py              — ecu-profile-evidence (records + verdicts)
+│   ├── offline_checksum.py              — ecu-checksum-validate (precondition-gated verify/repair)
+│   ├── offline_profile.py               — ecu-profile-author (TODO markers + flash-ready gate)
 │   ├── ai/                              — AI model scripts (from ai-models/)
 │   │   ├── ecu_ai_analyzer.py           — AI anomaly detection + analysis (640 lines)
 │   │   ├── autotune_engine.py           — Automatic fuel/ignition tuning (554 lines)
@@ -302,11 +355,23 @@ MotorBoy-ECU/
 │       ├── graph_ecu_skill.py           — Real-time ECU data graphs (478 lines)
 │       ├── design_ecu_skill.py          — UI/UX design for ECU tools (333 lines)
 │       └── code_review_ecu_skill.py     — Code review for ECU projects (384 lines)
+├── subskills/                          — Batch-1 offline file-work contracts (10 skills)
+│   ├── ecu-file-intake.md              — Content-based intake, hash manifest, working copy
+│   ├── ecu-format-triage.md            — BIN/HEX/S-record, XDF XML+binary, ECU XML, CSV, logs
+│   ├── ecu-xdf-convert-review.md       — TunerPro RT conversion review; no guessing on binary XDF
+│   ├── ecu-profile-evidence.md         — ROM-ID/part number/ECM ID as separate evidence records
+│   ├── ecu-map-extract.md              — Verified-definition extraction with full CSV provenance
+│   ├── ecu-diff-review.md              — Read-only before/after file and table comparison
+│   ├── ecu-checksum-validate.md        — Verify/repair only with algorithm+offset+reference+vector
+│   ├── ecu-calibration-review.md       — Tuning-proposal review against data and stated scope
+│   ├── ecu-profile-author.md           — Partial profiles with TODO(no-data) markers, no false flash-ready
+│   └── tcu-file-analysis.md            — TCU kept on a separate track from ECU
 └── references/
     ├── ecu-analysis.md                  — ECU-ID patterns, marker offsets, checksum matrix
     ├── ecu-definitions.json             — Static ECU database (3 Honda models)
     ├── fingerprint-workflow.md          — Full P1→P5 reverse-engineering loop
     ├── hex-format.md                    — .hex vs .bin byte-level format spec
+    ├── offline-workflow.md              — Non-destructive workspace/manifest/provenance contract
     └── verification_log.json            — 100% consistency test results
 ```
 ---
