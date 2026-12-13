@@ -15,9 +15,18 @@ skills:
   MotorBoy-ECU:
     source: github
     url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
-    version: "2.3.0"
+    version: "2.7.0"
     language: en
-    description: "Complete Honda motorcycle ECU reverse-engineering toolkit"
+    description: "Complete Honda motorcycle ECU reverse-engineering toolkit with offline non-destructive file sub-skills, enforcement tools, and MotorBoy working discipline"
+    import-mode: read-only
+    auto-sync: true
+
+  MotorBoy-Generator:
+    source: github
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-Generator/
+    version: "3.1.0"
+    language: th
+    description: "MotorBoy mascot image generator V.3 ULTRA — 2 masters, locked identity, 8 outfits, prompt builder + Ultrathink checklist"
     import-mode: read-only
     auto-sync: true
 
@@ -67,6 +76,15 @@ skills:
     version: "0.1.0"
     language: en
     description: "Get structured design feedback on usability, hierarchy, and consistency"
+    import-mode: read-only
+    auto-sync: true
+
+  system-edition:
+    source: github
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/system-edition/
+    version: "1.3.0"
+    language: en
+    description: "Optimize a Linux workstation/server for minimal CPU, RAM and storage usage, stability, and memory/swap efficiency (optimize_system.sh)"
     import-mode: read-only
     auto-sync: true
 

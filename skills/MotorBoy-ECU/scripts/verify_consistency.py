@@ -30,18 +30,26 @@ from pathlib import Path
 from typing import Any
 
 SCRIPTS = Path(__file__).resolve().parent
-REPO = Path(
+_DEFAULT_REPO = (
     "/run/media/boy/BACKUP-FILE/ISO-FILES-BOOT/SMARTTOOL2__6_2026_SERIAL_7"
     "/SMARTTOOL2__6_2026_SERIAL_7_SO/SMARTTOOL2__6.2026_SERIAL_7_SO"
     "/THE_NHO_SMT2_6.2026_SD CARD_SERIAL_7.SO"
 )
+# Override with $ECU_TEST_REPO or `--repo PATH` (the default path only
+# exists on the original author's machine).
+REPO = Path(os.environ.get("ECU_TEST_REPO") or _DEFAULT_REPO)
 
-# 3 test files (representative of different ECU content types)
-TEST_FILES = [
-    REPO / "scums.bin",        # 256B — ECU serial block w/ part number
-    REPO / "air.bin",           # 4KB  — map data with marker string
-    REPO / "edacg" / "a0303.bin",  # 393KB — firmware w/ PARFW/xAzF markers
-]
+
+def build_test_files(repo: Path) -> list[Path]:
+    """3 test files representative of different ECU content types."""
+    return [
+        repo / "scums.bin",        # 256B — ECU serial block w/ part number
+        repo / "air.bin",          # 4KB  — map data with marker string
+        repo / "edacg" / "a0303.bin",  # 393KB — firmware w/ PARFW/xAzF markers
+    ]
+
+
+TEST_FILES = build_test_files(REPO)
 
 NUM_ROUNDS = 3
 COMPARE_FIELDS = ["binary_size", "md5", "first_16", "ecu_ids", "data_offset"]
@@ -213,13 +221,46 @@ def compare_round(file_results: dict[str, dict], filepath: str) -> dict[str, Any
     return report
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    global REPO, TEST_FILES
+    ap = argparse.ArgumentParser(
+        description="Cross-validate 3 methods × 3 files × 3 rounds (100% consistency gate)"
+    )
+    ap.add_argument(
+        "--repo",
+        type=Path,
+        default=None,
+        help="directory containing scums.bin, air.bin, edacg/a0303.bin "
+        "(default: $ECU_TEST_REPO or the built-in author path)",
+    )
+    args = ap.parse_args(argv)
+    if args.repo is not None:
+        REPO = args.repo
+        TEST_FILES = build_test_files(REPO)
+
     print("=" * 70)
     print("🔍 CONSISTENCY VERIFICATION: 3 methods × 3 files × 3 rounds")
     print("=" * 70)
-    print(f"\nTest files:")
+    print(f"\nTest files (repo: {REPO}):")
+    missing = []
     for tf in TEST_FILES:
-        print(f"  • {tf.name} ({tf.stat().st_size} B)")
+        if tf.exists():
+            print(f"  • {tf.name} ({tf.stat().st_size} B)")
+        else:
+            print(f"  • {tf.name} — MISSING")
+            missing.append(tf)
+    if len(missing) == len(TEST_FILES):
+        print("\n❌ No test files found — cannot run the consistency gate.")
+        print("   Provide the test set with one of:")
+        print("     python3 verify_consistency.py --repo /path/to/test/files")
+        print("     ECU_TEST_REPO=/path/to/test/files python3 verify_consistency.py")
+        print("   Expected layout: scums.bin, air.bin, edacg/a0303.bin")
+        return 2
+    if missing:
+        print(f"\n⚠️  {len(missing)} of {len(TEST_FILES)} test files missing — "
+              "results will cover the remaining files only.")
     print(f"\nMethods:")
     print(f"  A) fingerprint.py + ecu_analyzer.py")
     print(f"  B) map_detector.py")
@@ -304,4 +345,10 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from pathlib import Path as _gpd
+    import sys as _gps
+    _gd = _gpd(__file__).resolve().parent
+    _gps.path[:0] = [str(_gd), str(_gd.parent)]
+    from mb_gate import require_pin  # MotorBoy Studio personal-use gate
+    require_pin()
     raise SystemExit(main())

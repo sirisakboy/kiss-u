@@ -239,6 +239,41 @@
 🛠️ เรียกใช้: ให้ผู้ใช้ถามเกี่ยวกับ Guide for creating skills. Use when the user wants to create (or update) a skill
 
 
+## MotorBoy-ECU
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 Complete Honda motorcycle ECU reverse-engineering toolkit — fingerprint/ECU-ID/checksum/XDF map tools + 10 offline file-work sub-skills (non-destructive, PIN-gated)
+🛠️ เรียกใช้: งานวิเคราะห์/ย้อนกลับ ECU ฮอนด้าแบบออฟไลน์, อ่าน XDF/BIN/log, สร้าง profile ก่อนแฟช
+
+## MotorBoy-Generator
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 MotorBoy mascot image generator V.3 ULTRA — locked-identity prompt system: 2 masters, 8 outfits, prompt builder + Ultrathink checklist
+🛠️ เรียกใช้: สร้าง/เปลี่ยนชุดรูปมาสคอต MotorBoy, ทำโปสเตอร์ RCMB ECU REMAP (สูตรล็อกหน้า + negative prompt)
+
+## advanced-coding
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 Advanced coding assistant with software architecture expertise — clean code generation, multi-mode operation (completion, refactoring, debugging, architecture), 5-phase protocol
+🛠️ เรียกใช้: งานเขียน/รีแฟกเตอร์/ดีบักโค้ดและออกแบบสถาปัตยกรรมขั้นสูง
+
+## codex
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 Codex skill for ECU XDF map parsing and merging — TunerPro XDF parsing, BIN map extraction, Excel/JSON export, missing-map detection; plus Pollinations AI API (text/image/audio/video/3D)
+🛠️ เรียกใช้: แยกตารางจาก XDF/BIN แบบ codex workflow, เรียก Pollinations สร้างภาพ/เสียง
+
+## design-critique
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 Get structured design feedback on usability, hierarchy, and consistency — trigger with "review this design", a Figma link, or a screenshot
+🛠️ เรียกใช้: ขอคำวิจารณ์ดีไซน์/UX อย่างเป็นโครงสร้าง (usability, hierarchy, consistency)
+
+## super-coding
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 Silent-mode coding assistant — executes tasks directly under a strict 5-phase protocol with zero theory explanation, frontend design-token planning and quality-floor checks
+🛠️ เรียกใช้: ให้โค้ดทำงานเงียบๆ ตามโปรโตคอล 5 เฟส ไม่มีทฤษฎีมาคั่น (งาน frontend ด้วย)
+
+## system-edition
+📦 สถานะ: **โหลดแล้ว** ✅
+📝 Optimize a Linux workstation/server for minimal CPU, RAM and storage usage, stability, and memory/swap efficiency (optimize_system.sh, --dry-run preview)
+🛠️ เรียกใช้: ปรับระบบ Linux ให้เบา/นิ่ง — CPU governor, swappiness, zRAM, TCP buffers (ดู --dry-run ก่อนเสมอ)
+
 # 🛡️ Anthropic Cybersecurity Skills — สรุป (818 สกิล)
 
 ทุกสกิลมี `description` ที่ระบุว่าใช้เมื่อใด | มีสคริปต์, references และ assets พร้อมใช้

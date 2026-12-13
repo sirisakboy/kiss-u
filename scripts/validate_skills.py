@@ -144,14 +144,18 @@ def check_skill(skill_dir: Path) -> None:
         ERRORS.append(f"[{skill_name}] LICENSE.txt not found")
 
     # --- 6. Thai characters in English skills ---
-    try:
-        with open(skill_md, "r", encoding="utf-8") as f:
-            raw = f.read()
-        thai_chars = sum(1 for c in raw if "\u0e00" <= c <= "\u0e7f")
-        if thai_chars > 0:
-            WARNINGS.append(f"[{skill_name}] {thai_chars} Thai characters found in SKILL.md")
-    except Exception as e:
-        WARNINGS.append(f"[{skill_name}] Could not read SKILL.md: {e}")
+    # Skills declaring language: th are Thai by design; Thai text is expected.
+    meta_block = data.get("metadata", {}) if isinstance(data, dict) else {}
+    skill_lang = str(meta_block.get("language", "en")) if isinstance(meta_block, dict) else "en"
+    if skill_lang != "th":
+        try:
+            with open(skill_md, "r", encoding="utf-8") as f:
+                raw = f.read()
+            thai_chars = sum(1 for c in raw if "\u0e00" <= c <= "\u0e7f")
+            if thai_chars > 0:
+                WARNINGS.append(f"[{skill_name}] {thai_chars} Thai characters found in SKILL.md")
+        except Exception as e:
+            WARNINGS.append(f"[{skill_name}] Could not read SKILL.md: {e}")
 
     # --- 7. Markdown table consistency ---
     # Only check table rows outside of code blocks
