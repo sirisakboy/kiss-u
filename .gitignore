@@ -22,3 +22,8 @@ Thumbs.db
 
 # Poolside local config
 .poolside/
+
+# MotorBoy Studio PIN gate — never commit secrets
+.env
+.env.*
+!.env.example

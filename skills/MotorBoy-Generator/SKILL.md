@@ -2,7 +2,7 @@
 name: MotorBoy-Generator
 description: MotorBoy mascot image generator V.3 ULTRA — locked-identity prompt system with 2 masters (white-bg studio / RCMB poster), 8 outfits, pose-prop-scene menus, prompt builder tool, and a 7-point Ultrathink quality checklist. Use when asked to create or regenerate a MotorBoy / RCMB mascot image, an ECU REMAP poster or advertisement, or to change outfit (สร้างรูป MotorBoy, เปลี่ยนชุด, โปสเตอร์ RCMB, ภาพโฆษณา ECU REMAP, mascot poster).
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   language: th
   icon: "🖼️"
   tags:
@@ -19,9 +19,12 @@ metadata:
   import-mode: read-only
   sync: auto-from-source
 ---
-# MotorBoy Generator — V.3 ULTRA (v3.0.0)
+# MotorBoy Generator — V.3 ULTRA (v3.1.0)
 ระบบสร้างรูปมาสคอต MotorBoy แบบล็อกอัตลักษณ์ สกัดจากสเปกแชต "MotorBoy Generator V.3 ULTRA" — ล็อกทั้งหน้า ทั้งแบรนด์ ทั้งตัวหนังสือ สร้างซ้ำกี่รอบหน้าก็ต้องเหมือนเดิม
 ---
+## 🔐 PIN Gate (MotorBoy Studio ©)
+`build_prompt.py` ขึ้นถาม PIN **ก่อนติดตั้ง (ครั้งแรก = ตั้ง PIN เก็บแฮชใน `.env`)** และ **ก่อนเรียกใช้ทุกครั้ง** — ผิด PIN / non-interactive ไม่มี `MOTORBOY_PIN` = `exit 2` ห้ามเดา ห้ามแชร์ PIN หรือ `.env` (ลิขสิทธิ์ส่วนบุคคลเข้มงวด ดู `LICENSE.txt`)
+
 ## ⚙️ วิธีทำงาน (3 ขั้น — สูตรนี้ ไม่ใช่แค่ผลลัพธ์)
 1. **แปลงคำสั่ง → สูตร:** เรียก `scripts/build_prompt.py` — เมนูทั้งหมดและบล็อกล็อกอยู่ในเครื่องมือ (ไม่ต้องจำ ไม่ต้องก๊อปสูตรเอง)
    ```bash
