@@ -21,6 +21,15 @@ skills:
     import-mode: read-only
     auto-sync: true
 
+  MotorBoy-Generator:
+    source: github
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-Generator/
+    version: "3.0.0"
+    language: th
+    description: "MotorBoy mascot image generator V.3 ULTRA — 2 masters, locked identity, 8 outfits, prompt builder + Ultrathink checklist"
+    import-mode: read-only
+    auto-sync: true
+
   advanced-coding:
     source: github
     url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/advanced-coding/
