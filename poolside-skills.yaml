@@ -79,6 +79,15 @@ skills:
     import-mode: read-only
     auto-sync: true
 
+  system-edition:
+    source: github
+    url: https://github.com/sirisakboy/sell/tree/main/.claude/skills/system-edition/
+    version: "1.3.0"
+    language: en
+    description: "Optimize a Linux workstation/server for minimal CPU, RAM and storage usage, stability, and memory/swap efficiency (optimize_system.sh)"
+    import-mode: read-only
+    auto-sync: true
+
 # Import instructions:
 # Paste any of these URLs into poolside's "Add skill" → "Import from GitHub":
 #   https://github.com/sirisakboy/sell/tree/main/.claude/skills/MotorBoy-ECU/
