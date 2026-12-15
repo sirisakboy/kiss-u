@@ -568,9 +568,8 @@ class AutotuneEngine:
         report.append("")
         
         # แสดงตาราง
-        report.append("RPM \\ TPS:  ", end="")
         header = "  ".join([f"{t:>5}" for t in self.tps_bins])
-        report.append(header)
+        report.append("RPM \\ TPS:  " + header)
         report.append("-" * 60)
         
         for i, rpm in enumerate(self.rpm_bins):
@@ -637,10 +636,4 @@ def main():
 
 
 if __name__ == "__main__":
-    from pathlib import Path as _gpd
-    import sys as _gps
-    _gd = _gpd(__file__).resolve().parent
-    _gps.path[:0] = [str(_gd), str(_gd.parent)]
-    from mb_gate import require_pin  # MotorBoy Studio personal-use gate
-    require_pin()
     main()

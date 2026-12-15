@@ -1,8 +1,8 @@
 ---
 name: MotorBoy-ECU
-description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats. Batch-1 offline non-destructive file-work sub-skills (intake, format triage, XDF conversion review, profile evidence, map extraction, diff review, checksum validation, calibration review, profile authoring, TCU boundary) live under subskills/, each enforced by a dedicated stdlib-only tool under scripts/ (offline_*), and never modify original files. Operated under the MotorBoy working discipline — finish first, one in one out, no copy-paste, every result must answer what/why/how, use existing tools to the max before adding new ones. All tools are PIN-gated under the strict MotorBoy Studio personal-use license (PIN secret stored hashed in .env).
+description: Complete Honda motorcycle ECU reverse-engineering toolkit. Provides fingerprint extraction (size/alignment/hash), ECU-ID extraction, data-offset/marker detection, multi-algorithm checksum analysis (sum-mod-256/16/32, XOR, CRC-8/16/32), fuel/ignition/VE map detection with dimension scoring, XDF-style table parsing, and ECU database assembly (ecu-database.json) grouped by model/variant with standard ECU size clustering. Integrated from MotorBoy_TH original source scripts + optimized stdlib-only pipeline. Supports .bin and custom ASCII-hex .hex formats. Batch-1 offline non-destructive file-work sub-skills (intake, format triage, XDF conversion review, profile evidence, map extraction, diff review, checksum validation, calibration review, profile authoring, TCU boundary) live under subskills/, each enforced by a dedicated stdlib-only tool under scripts/ (offline_*), and never modify original files. Operated under the MotorBoy working discipline — finish first, one in one out, no copy-paste, every result must answer what/why/how, use existing tools to the max before adding new ones.
 metadata:
-  version: "2.7.0"
+  version: "2.9.0"
   language: en
   optimized: true
   stdlib-only: true
@@ -24,7 +24,7 @@ metadata:
   import-mode: read-only
   sync: auto-from-source
 ---
-# MotorBoy-ECU v2.7.0
+# MotorBoy-ECU v2.9.0
 Complete Honda motorcycle ECU reverse-engineering toolkit by MotorBoy_TH (sirisakkhacha@gmail.com). Merges the original MotorBoy ECU source scripts with the optimized stdlib-only analysis pipeline.
 ---
 ## 🪛 MotorBoy Working Discipline
@@ -35,6 +35,7 @@ Complete Honda motorcycle ECU reverse-engineering toolkit by MotorBoy_TH (sirisa
 4. **Useful beats pretty.** Every report line, CSV column, and tool flag must serve a decision. If it does not help finish the job, cut it.
 5. **Spend time where it counts.** No decoration, no speculation — prefer the fast paths (`--compact`, `-j`, per-subdir runs) and skip analysis that no verdict depends on.
 6. **Squeeze what you have first.** Use the tool matrix and the existing pipeline before writing anything new; extend a tool instead of duplicating it. Ask for new resources only when the old ones stop working.
+7. **x100 /think + ultrathink.** Before any delivery, switch to maximum-depth processing: think at the deepest level (`/think` + `ultrathink`) and re-verify the work in a loop — up to ×100 passes, stopping only at zero doubt. Re-open every changed file and hunt for your own bugs (stale paths, version drift, broken flags, encoding), re-run every check you claim as passed, and cross-check counts and versions across SKILL.md, poolside-skills.yaml, tools, and the report. "Looks fine" is not "verified" — never ship pass one.
 ---
 ## 🚀 Quick Start (Copy-Paste)
 ```bash
@@ -81,16 +82,6 @@ python3 $SCRIPTS/build_ecu_db.py "$REPO/edacg" -o "$REPO/edacg/ecu-database.json
 python3 $SCRIPTS/verify_consistency.py --repo /path/to/test/files
 ```
 ---
-## 🔐 PIN Gate (MotorBoy Studio ©)
-Every tool in this MotorBoy set (including `xdf/`, `ai/`, `source/`) is PIN-gated under the strict personal-use license:
-
-- **Before install (first run):** run any tool -> it asks you to create a PIN (>=4 chars). The PIN is stored only as a PBKDF2 hash in repo-root `.env` (`MOTORBOY_PIN_SALT` + `MOTORBOY_PIN_HASH` — never plaintext; `.env` is gitignored).
-- **Before every use:** the PIN is asked again -> pass = run, wrong = `exit 2` immediately.
-- **Non-interactive (CI/scripts):** set env `MOTORBOY_PIN` (secret) — it is still verified against the `.env` hash; no bypass exists.
-- No TTY and no `MOTORBOY_PIN` -> `exit 2` with setup instructions.
-- **Never share the PIN or `.env`** — immediate license revocation (see `LICENSE.txt`).
-- Gate code: `scripts/mb_gate.py` — frozen; must stay byte-identical across every MotorBoy skill.
-
 ## 🛡️ Offline File Sub-skills (Batch 1)
 Ten contracts for **offline, non-destructive** file work. Shared rules (workspace layout, manifest schema, provenance stamp, stop conditions) live in `references/offline-workflow.md`; per-skill procedures live in `subskills/`. **Originals are always read-only — every result is a new file.**
 | # | Sub-skill | Purpose | Hard guardrail |
@@ -331,8 +322,8 @@ Verify consistency across all methods                       ← verify_consisten
 ## 📁 Directory Structure
 ```
 MotorBoy-ECU/
-├── LICENSE.txt                          — MotorBoy Studio © personal-use license (strict)
-├── SKILL.md                             — This file (v2.7.0)
+├── LICENSE.txt                          — MIT License (MotorBoy_TH)
+├── SKILL.md                             — This file (v2.9.0)
 ├── scripts/
 │   ├── fingerprint.py                   — Fingerprint extraction + correlation
 │   ├── ecu_analyzer.py                  — ECU-ID, offset, checksum analysis
@@ -399,4 +390,4 @@ MotorBoy-ECU/
 - **Email**: [sirisakkhacha@gmail.com](mailto:sirisakkhacha@gmail.com)
 - **Origin**: /run/media/boy/BACKUP-FILE/ECU-M/
 - **Language**: Python 3 (stdlib-only)
-- **License**: MotorBoy Studio © personal-use (strict) — facial identity proprietary, tools PIN-gated
+- **License**: MIT

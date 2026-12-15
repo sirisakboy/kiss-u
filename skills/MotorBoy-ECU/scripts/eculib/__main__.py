@@ -1,6 +1,15 @@
 import sys
 import argparse
-from pylibftdi import Driver
+try:
+    from pylibftdi import Driver
+except ImportError as _e:  # friendly gate — hardware lib missing, no traceback
+    sys.stderr.write(
+        "eculib K-Line tools require pylibftdi (FTDI hardware library).\n"
+        f"  missing module: {_e.name}\n"
+        "  install with:   python3 -m pip install pylibftdi   (plus system libftdi)\n"
+        "  (also needs real K-Line/FTDI hardware — see Quick Start step 5)\n"
+    )
+    raise SystemExit(2)
 from eculib import KlineAdapter
 
 def GetFtdiDevices():
@@ -56,10 +65,4 @@ def Main():
 			sys.stdout.flush()
 
 if __name__ == '__main__':
-	from pathlib import Path as _gpd
-	import sys as _gps
-	_gd = _gpd(__file__).resolve().parent
-	_gps.path[:0] = [str(_gd), str(_gd.parent)]
-	from mb_gate import require_pin  # MotorBoy Studio personal-use gate
-	require_pin()
 	Main()
