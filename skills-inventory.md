@@ -241,7 +241,7 @@
 
 ## MotorBoy-ECU
 📦 สถานะ: **โหลดแล้ว** ✅
-📝 Complete Honda motorcycle ECU reverse-engineering toolkit — fingerprint/ECU-ID/checksum/XDF map tools + 10 offline file-work sub-skills (non-destructive, PIN-gated)
+📝 Complete Honda motorcycle ECU reverse-engineering toolkit — fingerprint/ECU-ID/checksum/XDF map tools + 10 offline file-work sub-skills (non-destructive, MIT-licensed)
 🛠️ เรียกใช้: งานวิเคราะห์/ย้อนกลับ ECU ฮอนด้าแบบออฟไลน์, อ่าน XDF/BIN/log, สร้าง profile ก่อนแฟช
 
 ## MotorBoy-Generator
