@@ -1,6 +1,15 @@
 import sys
 import argparse
-from pylibftdi import Driver
+try:
+    from pylibftdi import Driver
+except ImportError as _e:  # friendly gate — hardware lib missing, no traceback
+    sys.stderr.write(
+        "eculib K-Line tools require pylibftdi (FTDI hardware library).\n"
+        f"  missing module: {_e.name}\n"
+        "  install with:   python3 -m pip install pylibftdi   (plus system libftdi)\n"
+        "  (also needs real K-Line/FTDI hardware — see Quick Start step 5)\n"
+    )
+    raise SystemExit(2)
 from eculib import KlineAdapter
 
 def GetFtdiDevices():

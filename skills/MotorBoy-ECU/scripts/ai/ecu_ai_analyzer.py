@@ -568,9 +568,8 @@ class AutotuneEngine:
         report.append("")
         
         # แสดงตาราง
-        report.append("RPM \\ TPS:  ", end="")
         header = "  ".join([f"{t:>5}" for t in self.tps_bins])
-        report.append(header)
+        report.append("RPM \\ TPS:  " + header)
         report.append("-" * 60)
         
         for i, rpm in enumerate(self.rpm_bins):

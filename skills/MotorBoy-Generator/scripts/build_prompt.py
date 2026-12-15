@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TOOL = "build_prompt.py"
-VERSION = "3.2.0"
+VERSION = "3.3.0"
 SCHEMA = "motorboy-ecu/prompt-builder/1"
 
 # ---------------------------------------------------------------------------
