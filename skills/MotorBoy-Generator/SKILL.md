@@ -22,7 +22,6 @@ metadata:
 # MotorBoy Generator — V.3 ULTRA (v3.1.0)
 ระบบสร้างรูปมาสคอต MotorBoy แบบล็อกอัตลักษณ์ สกัดจากสเปกแชต "MotorBoy Generator V.3 ULTRA" — ล็อกทั้งหน้า ทั้งแบรนด์ ทั้งตัวหนังสือ สร้างซ้ำกี่รอบหน้าก็ต้องเหมือนเดิม
 ---
-## 🔐 PIN Gate (MotorBoy Studio ©)
 `build_prompt.py` ขึ้นถาม PIN **ก่อนติดตั้ง (ครั้งแรก = ตั้ง PIN เก็บแฮชใน `.env`)** และ **ก่อนเรียกใช้ทุกครั้ง** — ผิด PIN / non-interactive ไม่มี `MOTORBOY_PIN` = `exit 2` ห้ามเดา ห้ามแชร์ PIN หรือ `.env` (ลิขสิทธิ์ส่วนบุคคลเข้มงวด ดู `LICENSE.txt`)
 
 ## ⚙️ วิธีทำงาน (3 ขั้น — สูตรนี้ ไม่ใช่แค่ผลลัพธ์)

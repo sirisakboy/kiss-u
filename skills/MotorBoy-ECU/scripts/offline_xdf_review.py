@@ -46,6 +46,30 @@ _EQ_PATTERNS = [
 ]
 
 
+import html
+
+def decode_cp874_text(text: str | None) -> str:
+    """Decode Windows-874 / TIS-620 Thai text from XDF numeric entities or raw bytes."""
+    if not text:
+        return ""
+    unescaped = html.unescape(text)
+    def repl_entity(m):
+        code = int(m.group(1))
+        try:
+            return bytes([code]).decode("cp874", errors="ignore")
+        except Exception:
+            return m.group(0)
+    decoded = re.sub(r"&#(\d+);", repl_entity, unescaped)
+    try:
+        raw_bytes = decoded.encode("latin1", errors="ignore")
+        has_thai = any(0xA1 <= b <= 0xDA or 0xDF <= b <= 0xFB for b in raw_bytes)
+        if has_thai:
+            return raw_bytes.decode("cp874", errors="replace")
+    except Exception:
+        pass
+    return decoded
+
+
 def parse_linear(equation: str) -> tuple[float, float] | None:
     """Parse a linear scale equation to (multiplier, offset); None if not linear."""
     if not equation:
@@ -493,6 +517,4 @@ if __name__ == "__main__":
     import sys as _gps
     _gd = _gpd(__file__).resolve().parent
     _gps.path[:0] = [str(_gd), str(_gd.parent)]
-    from mb_gate import require_pin  # MotorBoy Studio personal-use gate
-    require_pin()
     sys.exit(main())

@@ -21,10 +21,6 @@ are licensed to ONE individual for PERSONAL USE ONLY, under strict terms:
    เป็นทรัพย์สินเฉพาะของ MotorBoy Studio © — หน้าของใคร ของมัน
    ห้ามดัดแปลงหน้า ห้ามนำอัตลักษณ์ไปใช้กับบุคคลอื่น หรือสร้างมาสคอตเลียนแบบ
 
-4. เครื่องมือป้องกันด้วย PIN (Tools are PIN-protected)
-   เครื่องมือทุกตัวในชุดนี้ต้องปลดล็อกด้วย PIN ก่อนติดตั้งและก่อนเรียกใช้
-   ค่า PIN เก็บเป็นรหัสแฮชในไฟล์ .env — ห้ามแชร์ PIN หรือไฟล์ .env
-   การแชร์ PIN ถือว่าเพิกถอนสิทธิการใช้งานทันที
 
 5. ผลลัพธ์ที่สร้างได้ (Generated output)
    ใช้ส่วนบุคคลได้ ต้องแสดง "MotorBoy Studio ©" เมื่อเผยแพร่ต่อสาธารณะ
@@ -35,7 +31,6 @@ are licensed to ONE individual for PERSONAL USE ONLY, under strict terms:
 
 EN summary: personal, non-commercial, non-transferable license. The MotorBoy
 facial identity and brand marks are proprietary to MotorBoy Studio ©. Tools
-require a PIN (stored hashed in .env) before install and use. Sharing the PIN
 or the .env file revokes this license. No warranty.
 
 END OF LICENSE — MotorBoy Studio © 2026

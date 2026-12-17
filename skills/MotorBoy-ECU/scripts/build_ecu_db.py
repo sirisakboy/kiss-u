@@ -348,6 +348,4 @@ if __name__ == "__main__":
     import sys as _gps
     _gd = _gpd(__file__).resolve().parent
     _gps.path[:0] = [str(_gd), str(_gd.parent)]
-    from mb_gate import require_pin  # MotorBoy Studio personal-use gate
-    require_pin()
     raise SystemExit(main())
